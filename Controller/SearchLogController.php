@@ -22,8 +22,13 @@ class SearchLogController extends BaseAdminController
     #[Route("", name: "front_search_log_loop", methods: ["GET"])]
     public function searchLogAdminAction(): Response
     {
-        if (null !== $denied = $this->checkAuth(AdminResources::ORDER, [], AccessManager::VIEW)) {
-            return $denied;
+        if (null !== $response = $this->checkAuth(AdminResources::MODULE, 'TntSearch', AccessManager::VIEW)) {
+            return $response;
+        }
+
+        // The module also logs the searches made on customers and orders.
+        if (null !== $response = $this->checkAuth(AdminResources::ORDER, [], AccessManager::VIEW)) {
+            return $response;
         }
 
         $searchLogs = TntSearchLogQuery::create()

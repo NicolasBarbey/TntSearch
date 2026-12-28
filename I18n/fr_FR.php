@@ -10,4 +10,5 @@ return array(
     'Update the customer index each time a customer account is saved' => 'Mettre à jour l\'index des clients à chaque enregistrement d\'un compte client',
     'Rebuilds every index of the module: customers, orders, then the catalogue in each language. On a large catalogue, prefer the <code>bin/console thelia:search:reindex</code> command, which works in batches and resumes after an interruption.' => 'Reconstruit tous les index du module : clients, commandes, puis le catalogue dans chaque langue. Sur un gros catalogue, préférez la commande <code>bin/console thelia:search:reindex</code>, qui travaille par lots et reprend après une interruption.',
     'Rebuild the indexes' => 'Reconstruire les index',
+    'Searches (TntSearch engine)' => 'Recherches (moteur TntSearch)',
 );

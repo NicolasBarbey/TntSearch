@@ -28,7 +28,7 @@ Le dossier `local/TNTIndexes/` contient le texte indexé du catalogue, y compris
 - Le dossier est hors de la racine web (`public/`) : ne jamais l'y déplacer, ni le rendre accessible par un alias du serveur web.
 - Droits limités à l'utilisateur de PHP (`chmod 700` sur le dossier).
 - L'exclure des sauvegardes qui sortent de l'hébergement, ou les chiffrer : il se reconstruit par `tntsearch:indexes`.
-- La page `/admin/search_log` du module exige le droit de voir les commandes (`admin.order`), comme le rapport des recherches du thème.
+- La page `/admin/search_log` du module exige l'accès au module et le droit de voir les commandes (`admin.order`), comme son lien dans le menu.
 - À la suppression du module avec ses données, les index de documents sont effacés ; supprimer aussi `local/TNTIndexes/` pour les index des clients et des commandes.
 
 ## Installation

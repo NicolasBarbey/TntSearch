@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
+use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Log\Tlog;
 use Thelia\Tools\TokenProvider;
 use Thelia\Tools\URL;
@@ -20,6 +22,10 @@ class IndexationController extends BaseAdminController
     #[Route('/generate-indexes', name: '_generation', methods: ['POST'])]
     public function generateIndexesAction(Request $request, TokenProvider $tokenProvider, IndexationProvider $indexationProvider, CatalogueReindexer $catalogueReindexer): Response
     {
+        if (null !== $response = $this->checkAuth(AdminResources::MODULE, 'TntSearch', AccessManager::UPDATE)) {
+            return $response;
+        }
+
         $tokenProvider->checkToken((string) $request->request->get('_token'));
 
         ini_set('max_execution_time', 3600);
