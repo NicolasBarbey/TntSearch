@@ -9,6 +9,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Model\Admin;
 use Thelia\Model\ModuleQuery;
+use Thelia\Model\ProfileModule;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -44,20 +45,53 @@ final class SearchLogPageTest extends WebIntegrationTestCase
 
     public function testTheSearchLogIsRefusedToAnAdministratorWhoCannotSeeTheOrders(): void
     {
-        $this->loginAs($this->factory->restrictedAdmin(['admin.search' => [AccessManager::VIEW]]));
+        $this->loginAs($this->adminWithAccessToTheModule([AdminResources::MODULE => [AccessManager::VIEW]]));
 
         $this->client->request('GET', '/admin/search_log');
 
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testTheSearchLogIsShownToAnAdministratorWhoCanSeeTheOrders(): void
+    public function testTheSearchLogIsRefusedToAnAdministratorWithoutAccessToTheModule(): void
     {
-        $this->loginAs($this->factory->restrictedAdmin([AdminResources::ORDER => [AccessManager::VIEW]]));
+        $this->loginAs($this->factory->restrictedAdmin([
+            AdminResources::MODULE => [AccessManager::VIEW],
+            AdminResources::ORDER => [AccessManager::VIEW],
+        ]));
+
+        $this->client->request('GET', '/admin/search_log');
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheSearchLogIsShownToAnAdministratorWhoCanSeeTheModuleAndTheOrders(): void
+    {
+        $this->loginAs($this->adminWithAccessToTheModule([
+            AdminResources::MODULE => [AccessManager::VIEW],
+            AdminResources::ORDER => [AccessManager::VIEW],
+        ]));
 
         $this->client->request('GET', '/admin/search_log');
 
         self::assertResponseIsSuccessful();
+    }
+
+    /**
+     * @param array<string, list<string>> $grants
+     */
+    private function adminWithAccessToTheModule(array $grants): Admin
+    {
+        $admin = $this->factory->restrictedAdmin($grants);
+        $access = new AccessManager(0);
+        $access->build([AccessManager::VIEW]);
+
+        (new ProfileModule())
+            ->setProfileId($admin->getProfileId())
+            ->setModuleId(ModuleQuery::create()->findOneByCode('TntSearch')->getId())
+            ->setAccess($access->getAccessValue())
+            ->save($this->getPropelConnection());
+
+        return $admin;
     }
 
     private function loginAs(Admin $admin): void
